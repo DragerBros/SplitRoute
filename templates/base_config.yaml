@@ -4,6 +4,7 @@ secret: "local-app-secret"
 mode: {{ROUTING_MODE}}
 log-level: error
 ipv6: false
+find-process-mode: strict
 
 dns:
   enable: true
@@ -113,6 +114,32 @@ rules:
   - DOMAIN-SUFFIX,xn--p1ai,DIRECT
 
   # 4. Заблокированные и ограниченные сервисы — через VPN
+  # Telegram (десктоп, веб-версия, медиа и подсети MTProto)
+  - PROCESS-NAME,Telegram.exe,VPN
+  - DOMAIN-SUFFIX,telegram.org,VPN
+  - DOMAIN-SUFFIX,telegram.me,VPN
+  - DOMAIN-SUFFIX,t.me,VPN
+  - DOMAIN-SUFFIX,tdesktop.com,VPN
+  - DOMAIN-SUFFIX,telegra.ph,VPN
+  - DOMAIN-SUFFIX,telesco.pe,VPN
+  - DOMAIN-SUFFIX,cdn-telegram.org,VPN
+  - IP-CIDR,91.108.4.0/22,VPN,no-resolve
+  - IP-CIDR,91.108.8.0/22,VPN,no-resolve
+  - IP-CIDR,91.108.12.0/22,VPN,no-resolve
+  - IP-CIDR,91.108.16.0/22,VPN,no-resolve
+  - IP-CIDR,91.108.20.0/22,VPN,no-resolve
+  - IP-CIDR,91.108.56.0/22,VPN,no-resolve
+  - IP-CIDR,149.154.160.0/20,VPN,no-resolve
+  - IP-CIDR,185.76.151.0/24,VPN,no-resolve
+
+  # WhatsApp (десктоп, веб-версия, звонки и медиа)
+  - PROCESS-NAME,WhatsApp.exe,VPN
+  - DOMAIN-SUFFIX,whatsapp.com,VPN
+  - DOMAIN-SUFFIX,whatsapp.net,VPN
+  - DOMAIN-SUFFIX,wa.me,VPN
+  - DOMAIN-SUFFIX,fbcdn.net,VPN
+  - DOMAIN-SUFFIX,fbsbx.com,VPN
+
   - RULE-SET,custom-vpn,VPN
   - RULE-SET,ru-bundle,VPN
   - RULE-SET,torrent-websites,VPN
