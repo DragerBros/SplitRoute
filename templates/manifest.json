@@ -1,0 +1,14 @@
+﻿{
+  "version": 1,
+  "files": [
+    "base_config.yaml",
+    "zapret_presets.json",
+    "lists/ipset-all.txt",
+    "lists/ipset-exclude.txt",
+    "lists/list-exclude.txt",
+    "lists/list-general.txt",
+    "lists/list-google.txt",
+    "lists/list-zapret.txt",
+    "lists/vpn-domains.yaml"
+  ]
+}

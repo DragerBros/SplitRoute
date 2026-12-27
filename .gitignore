@@ -1,0 +1,11 @@
+﻿# Сборка и Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Личные настройки и временные конфиги
+runtime/
+publish/
+settings.json

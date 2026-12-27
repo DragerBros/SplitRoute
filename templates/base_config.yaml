@@ -1,0 +1,121 @@
+external-controller: 127.0.0.1:9090
+secret: "local-app-secret"
+
+mode: {{ROUTING_MODE}}
+log-level: error
+ipv6: false
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.ru"
+    - "+.рф"
+    - "+.discord.com"
+    - "+.discord.gg"
+    - "+.discordapp.com"
+    - "+.discordapp.net"
+    - "+.discord.media"
+    - "+.youtube.com"
+    - "+.youtu.be"
+    - "+.googlevideo.com"
+    - "+.ytimg.com"
+    - "+.deadbydaylight.com"
+    - "+.bhvrdbd.com"
+  default-nameserver:
+    - 77.88.8.8
+    - 77.88.8.1
+  proxy-server-nameserver:
+    - 77.88.8.8
+    - 77.88.8.1
+  nameserver:
+    - 77.88.8.8
+    - 77.88.8.1
+
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+
+proxy-providers:
+  user-sub:
+    type: http
+    url: "{{SUBSCRIPTION_URL}}"
+    interval: 86400
+    path: ./subscription.yaml
+    header:
+      User-Agent:
+        - "FlClash/v0.8.0"
+    health-check:
+      enable: true
+      interval: 600
+      url: https://www.gstatic.com/generate_204
+
+proxy-groups:
+  - name: "VPN"
+    type: select
+    use:
+      - user-sub
+
+rule-providers:
+  custom-vpn:
+    type: file
+    behavior: domain
+    format: yaml
+    path: ./vpn-domains.yaml
+
+  ru-bundle:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://github.com/legiz-ru/mihomo-rule-sets/raw/main/ru-bundle/rule.mrs"
+    path: ./rules/ru-bundle.mrs
+    interval: 86400
+
+  torrent-websites:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://github.com/legiz-ru/mihomo-rule-sets/raw/main/other/torrent-websites.mrs"
+    path: ./rules/torrent-websites.mrs
+    interval: 86400
+
+rules:
+  # 1. Локальная сеть — всегда напрямую
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+
+  # 2. Сервисы под Zapret — строго DIRECT (выше VPN-баз!)
+  - DOMAIN-SUFFIX,youtube.com,DIRECT
+  - DOMAIN-SUFFIX,youtu.be,DIRECT
+  - DOMAIN-SUFFIX,googlevideo.com,DIRECT
+  - DOMAIN-SUFFIX,ytimg.com,DIRECT
+  - DOMAIN-SUFFIX,ggpht.com,DIRECT
+  - DOMAIN-SUFFIX,youtubei.googleapis.com,DIRECT
+  - DOMAIN-SUFFIX,discord.com,DIRECT
+  - DOMAIN-SUFFIX,discord.gg,DIRECT
+  - DOMAIN-SUFFIX,discordapp.com,DIRECT
+  - DOMAIN-SUFFIX,discordapp.net,DIRECT
+  - DOMAIN-SUFFIX,discord.media,DIRECT
+  - DOMAIN-SUFFIX,discordcdn.com,DIRECT
+
+  # 3. Российские домены — всегда напрямую (банки, маркетплейсы, Госуслуги)
+  - DOMAIN-SUFFIX,ru,DIRECT
+  - DOMAIN-SUFFIX,su,DIRECT
+  - DOMAIN-SUFFIX,xn--p1ai,DIRECT
+
+  # 4. Заблокированные и ограниченные сервисы — через VPN
+  - RULE-SET,custom-vpn,VPN
+  - RULE-SET,ru-bundle,VPN
+  - RULE-SET,torrent-websites,VPN
+
+  # 5. Весь остальной трафик (включая игры и торрент-клиенты) — напрямую
+  - MATCH,DIRECT
